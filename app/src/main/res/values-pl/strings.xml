@@ -1,0 +1,80 @@
+<resources>
+    <string name="app_name">WMS48_App</string>
+
+    <!-- Navigation & Menu -->
+    <string name="menu_title">Menu</string>
+    <string name="open_menu">Otwórz menu</string>
+    <string name="nav_main_screen">Ekran główny</string>
+    <string name="nav_detail_screen">Szczegóły</string>
+    <string name="nav_ble_test">Test BLE</string>
+    <string name="nav_settings">Ustawienia</string>
+    <string name="nav_text_screen">Ekran Tekstowy</string>
+
+    <!-- Main Screen -->
+    <string name="btn_to_detail_screen">Przejdź do szczegółów</string>
+    <string name="btn_ble_test">Test BLE</string>
+
+    <!-- Text Screen -->
+    <string name="text_screen_fontsize">Rozmiar czcionki</string>
+    <string name="text_screen_font">Czcionka</string>
+    <string name="text_screen_auto_refresh">Automatyczne odświeżanie</string>
+    <string name="text_screen_refresh">Odswież</string>
+    <string name="text_screen_placeholder">Witaj Świecie!</string>
+
+    <!-- Detail Screen -->
+    <string name="detail_hello">Cześć, %1$s</string>
+
+    <!-- BLE Test Screen -->
+    <string name="ble_connect">Połącz</string>
+    <string name="ble_disconnect">Rozłącz</string>
+    <string name="ble_connecting">Łączenie...</string>
+    <string name="ble_stop_scan">Zatrzymaj skanowanie</string>
+    <string name="ble_status_connected">Połączono: %1$s</string>
+    <string name="ble_status_connecting">Łączenie...</string>
+    <string name="ble_status_scanning">Skanowanie urządzenia WMS...</string>
+    <string name="ble_status_disconnecting">Rozłączanie...</string>
+    <string name="ble_status_disconnected">Rozłączono (Dotknij, aby połączyć)</string>
+    <string name="ble_send">Wyślij</string>
+    <string name="ble_change_to_ping_pong">Zmień na Ping pong</string>
+    <string name="ble_welcome">Powitanie</string>
+    <string name="ble_text">Tekst</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_language_title">Język</string>
+    <string name="settings_language_description">Wybierz język interfejsu aplikacji.</string>
+    <string name="language_english">English</string>
+    <string name="language_polish">Polski</string>
+
+    <!-- BLE Errors -->
+    <string name="ble_error_not_initialized">Menedżer BLE nie został zainicjalizowany</string>
+    <string name="ble_error_adapter_unavailable">Adapter Bluetooth jest niedostępny</string>
+    <string name="ble_error_bluetooth_disabled">Bluetooth jest wyłączony</string>
+    <string name="ble_error_scanner_unavailable">Skaner BLE jest niedostępny</string>
+    <string name="ble_error_scan_permission_missing">Brak uprawnienia do skanowania Bluetooth</string>
+    <string name="ble_error_scan_permission_denied">Odmowa uprawnienia do skanowania</string>
+    <string name="ble_error_connect_permission_missing">Brak uprawnienia do łączenia Bluetooth</string>
+    <string name="ble_error_connect_permission_denied">Odmowa uprawnienia do łączenia</string>
+    <string name="ble_error_invalid_address">Nieprawidłowy adres urządzenia: %1$s</string>
+    <string name="ble_error_not_connected">Urządzenie WMS48 nie jest połączone</string>
+    <string name="ble_error_service_not_found">Nie znaleziono usługi: %1$s</string>
+    <string name="ble_error_characteristic_not_found">Nie znaleziono charakterystyki: %1$s</string>
+    <string name="ble_error_uint8_out_of_range">Wartość poza zakresem uint8 (0..255): %1$d</string>
+    <string name="ble_error_uint32_out_of_range">Wartość poza zakresem uint32 (0..%1$d): %2$d</string>
+    <string name="ble_error_unsupported_number_type">Nieobsługiwany typ liczby: %1$s</string>
+    <string name="ble_error_write_failed_status">Zapis nie powiódł się (status: %1$d)</string>
+    <string name="ble_error_write_permission_denied">Odmowa uprawnienia do zapisu</string>
+    <string name="ble_error_write_start_failed">Nie udało się rozpocząć zapisu charakterystyki</string>
+    <string name="ble_error_write_char_failed">Zapis nie powiódł się (%1$s): status %2$d</string>
+    <string name="ble_error_read_start_failed">Nie udało się rozpocząć odczytu charakterystyki</string>
+    <string name="ble_error_read_permission_denied">Odmowa uprawnienia do odczytu</string>
+    <string name="ble_error_read_char_failed">Odczyt nie powiódł się (%1$s): status %2$d</string>
+    <string name="ble_error_notification_toggle_failed">Nie udało się przełączyć powiadomień dla %1$s</string>
+    <string name="ble_error_notification_permission_denied">Odmowa uprawnienia do powiadomień</string>
+    <string name="ble_error_descriptor_write_failed_status">Zapis deskryptora nie powiódł się (status: %1$d)</string>
+    <string name="ble_error_descriptor_write_start_failed">Nie udało się rozpocząć zapisu deskryptora</string>
+    <string name="ble_error_descriptor_write_failed">Zapis deskryptora nie powiódł się (%1$s): status %2$d</string>
+    <string name="ble_error_scan_failed">Skanowanie BLE nie powiodło się (kod: %1$d)</string>
+    <string name="ble_error_gatt_connection">Błąd połączenia GATT: %1$d</string>
+    <string name="ble_error_service_discovery_failed">Wykrywanie usług nie powiodło się: %1$d</string>
+
+</resources>
