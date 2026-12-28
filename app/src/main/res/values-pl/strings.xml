@@ -2,11 +2,11 @@
     <string name="app_name">WMS48_App</string>
 
     <!-- Navigation & Menu -->
-    <string name="menu_title">Menu</string>
+    <string name="menu_title">Menu - Projekt WMS48</string>
     <string name="open_menu">Otwórz menu</string>
-    <string name="nav_main_screen">Ekran główny</string>
+    <string name="nav_main_screen">Witamy!</string>
     <string name="nav_detail_screen">Zegar</string>
-    <string name="nav_ble_test">Test BLE</string>
+    <string name="nav_ping_pong_screen">Ping Pong!</string>
     <string name="nav_settings">Ustawienia</string>
     <string name="nav_text_screen">Lśniący Napis</string>
 

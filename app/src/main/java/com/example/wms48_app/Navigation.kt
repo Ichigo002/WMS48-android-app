@@ -35,15 +35,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.example.wms48_app.ble.BleConnectionState
 import com.example.wms48_app.ble.BleManager
-import com.example.wms48_app.ble.makeSureSceneIsSwitched
 import kotlinx.coroutines.launch
 
 private data class DrawerMenuItem(
@@ -123,7 +120,7 @@ fun Navigation(modifier: Modifier = Modifier) {
         currentRoute == Screen.MainScreen.route -> stringResource(R.string.nav_main_screen)
         currentRoute == Screen.TextScreen.route -> stringResource(R.string.nav_text_screen)
         currentRoute?.startsWith(Screen.DetailScreen.route) == true -> stringResource(R.string.nav_detail_screen)
-        currentRoute == Screen.BLETestScreen.route -> stringResource(R.string.nav_ble_test)
+        currentRoute == Screen.PingPongScreen.route -> stringResource(R.string.nav_ping_pong_screen)
         currentRoute == Screen.SettingsScreen.route -> stringResource(R.string.nav_settings)
         else -> stringResource(R.string.app_name)
     }
@@ -143,7 +140,7 @@ fun Navigation(modifier: Modifier = Modifier) {
             },
         ),
         DrawerMenuItem(
-            label = stringResource(R.string.nav_text_screen),
+            label = "\uD83D\uDE0E " + stringResource(R.string.nav_text_screen),
             selected = currentRoute == Screen.TextScreen.route,
             onClick = {
                 scope.launch { drawerState.close() }
@@ -164,11 +161,11 @@ fun Navigation(modifier: Modifier = Modifier) {
             },
         ),
         DrawerMenuItem(
-            label = stringResource(R.string.nav_ble_test),
-            selected = currentRoute == Screen.BLETestScreen.route,
+            label = stringResource(R.string.nav_ping_pong_screen),
+            selected = currentRoute == Screen.PingPongScreen.route,
             onClick = {
                 scope.launch { drawerState.close() }
-                navController.navigate(Screen.BLETestScreen.route) {
+                navController.navigate(Screen.PingPongScreen.route) {
                     launchSingleTop = true
                 }
             },
@@ -273,8 +270,8 @@ fun Navigation(modifier: Modifier = Modifier) {
                 composable(route = Screen.DetailScreen.route) {
                     ClockScreen()
                 }
-                composable(route = Screen.BLETestScreen.route) {
-                    BLETestScreen()
+                composable(route = Screen.PingPongScreen.route) {
+                    PingPongScreen()
                 }
                 composable(route = Screen.SettingsScreen.route) {
                     SettingsScreen()
