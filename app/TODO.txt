@@ -1,0 +1,6 @@
+TODO:
+for AI:
+
+textScreen: Auto update - make it real auto update on live. no delay during writing
+
+changing screens in nav menu - it lags, remove this lag,

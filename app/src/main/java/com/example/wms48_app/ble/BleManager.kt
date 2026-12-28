@@ -318,6 +318,7 @@ object BleManager {
     // Generic write methods (bytes, byte, uint8, String, int16, int32, uint32, float, Number)
     // -------------------------------------------------------------------------
 
+
     fun writeBytes(
         characteristicUuid: UUID,
         value: ByteArray,
@@ -480,8 +481,8 @@ object BleManager {
     fun readSceneIndex(): Boolean =
         readCharacteristic(BleProtocol.SCENE_INDEX_CHAR)
 
-    fun sendSceneCommand(command: ByteArray): Boolean =
-        writeBytes(BleProtocol.COMMAND_SCENE_CHAR, command)
+    fun sendSceneCommand(command: ByteArray, response : Boolean = true): Boolean =
+        writeBytes(BleProtocol.COMMAND_SCENE_CHAR, command, withResponse = response)
 
     fun sendSceneCommand(command: String): Boolean =
         writeString(BleProtocol.COMMAND_SCENE_CHAR, command)

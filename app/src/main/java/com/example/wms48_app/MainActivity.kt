@@ -12,6 +12,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         LanguageManager.initialize(this)
         BleManager.initialize(this)
+
+        if (savedInstanceState == null) {
+            listOf("text_settings", "clock_settings").forEach { name ->
+                getSharedPreferences(name, MODE_PRIVATE).edit().clear().apply()
+            }
+        }
+
         enableEdgeToEdge()
         setContent {
             LocalizedAppContent {

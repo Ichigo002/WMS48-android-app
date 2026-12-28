@@ -5,10 +5,10 @@
     <string name="menu_title">Menu</string>
     <string name="open_menu">Otwórz menu</string>
     <string name="nav_main_screen">Ekran główny</string>
-    <string name="nav_detail_screen">Szczegóły</string>
+    <string name="nav_detail_screen">Zegar</string>
     <string name="nav_ble_test">Test BLE</string>
     <string name="nav_settings">Ustawienia</string>
-    <string name="nav_text_screen">Ekran Tekstowy</string>
+    <string name="nav_text_screen">Lśniący Napis</string>
 
     <!-- Main Screen -->
     <string name="btn_to_detail_screen">Przejdź do szczegółów</string>
@@ -19,10 +19,9 @@
     <string name="text_screen_font">Czcionka</string>
     <string name="text_screen_auto_refresh">Automatyczne odświeżanie</string>
     <string name="text_screen_refresh">Odswież</string>
-    <string name="text_screen_placeholder">Witaj Świecie!</string>
+    <string name="text_screen_placeholder">Napisz: Natalia</string>
 
     <!-- Detail Screen -->
-    <string name="detail_hello">Cześć, %1$s</string>
 
     <!-- BLE Test Screen -->
     <string name="ble_connect">Połącz</string>
@@ -76,5 +75,17 @@
     <string name="ble_error_scan_failed">Skanowanie BLE nie powiodło się (kod: %1$d)</string>
     <string name="ble_error_gatt_connection">Błąd połączenia GATT: %1$d</string>
     <string name="ble_error_service_discovery_failed">Wykrywanie usług nie powiodło się: %1$d</string>
+    <string name="text_screen_speed">Prędkość</string>
+    <string name="text_screen_animate">Animacja</string>
+    <string name="clock_screen_analog">Zegar tarczowy</string>
+    <string name="clock_screen_digital">Zegar cyfrowy</string>
+    <string name="clock_screen_enable_seconds">Pokaż sekundy</string>
+    <string name="clock_screen_show_clock_btn">Pokaż zegar</string>
+    <string name="clock_screen_set_current_time">Ustaw Aktualną godzinę</string>
+    <string name="clock_screen_set_time">Ustaw godzinę</string>
+    <string name="brightness">Jasność</string>
+    <string name="reset_btn">Reset</string>
+    <string name="text_screen_show_screen">Pokaż Tekst</string>
+    <string name="main_screen_kill">RESET</string>
 
 </resources>

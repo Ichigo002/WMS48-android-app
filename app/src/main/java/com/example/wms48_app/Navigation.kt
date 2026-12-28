@@ -1,6 +1,5 @@
 package com.example.wms48_app
 
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
@@ -44,7 +43,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.wms48_app.ble.BleConnectionState
 import com.example.wms48_app.ble.BleManager
-import com.example.wms48_app.ble.BleProtocol
+import com.example.wms48_app.ble.makeSureSceneIsSwitched
 import kotlinx.coroutines.launch
 
 private data class DrawerMenuItem(
@@ -151,22 +150,15 @@ fun Navigation(modifier: Modifier = Modifier) {
                 navController.navigate(Screen.TextScreen.route) {
                     launchSingleTop = true
                 }
-                if(connectionState == BleConnectionState.CONNECTED)
-                {
-                    BleManager.writeUInt8(BleProtocol.SCENE_INDEX_CHAR, 0x01)
-                }
-                else
-                {
-                    Toast.makeText(context, R.string.ble_error_not_connected, Toast.LENGTH_SHORT).show()
-                }
+
             },
         ),
         DrawerMenuItem(
             label = stringResource(R.string.nav_detail_screen),
-            selected = currentRoute?.startsWith(Screen.DetailScreen.route) == true,
+            selected = currentRoute == Screen.DetailScreen.route,
             onClick = {
                 scope.launch { drawerState.close() }
-                navController.navigate(Screen.DetailScreen.withArgs("Natalia")) {
+                navController.navigate(Screen.DetailScreen.route) {
                     launchSingleTop = true
                 }
             },
@@ -278,17 +270,8 @@ fun Navigation(modifier: Modifier = Modifier) {
                 composable(route = Screen.TextScreen.route) {
                     TextScreen()
                 }
-                composable(
-                    route = Screen.DetailScreen.route + "/{name}", // /{name}/{age}/...
-                    arguments = listOf(
-                        navArgument("name") {
-                            type = NavType.StringType
-                            defaultValue = "Natalia"
-                            nullable = true
-                        },
-                    ),
-                ) { entry ->
-                    DetailScreen(name = entry.arguments?.getString("name"))
+                composable(route = Screen.DetailScreen.route) {
+                    ClockScreen()
                 }
                 composable(route = Screen.BLETestScreen.route) {
                     BLETestScreen()

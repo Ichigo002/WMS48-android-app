@@ -2,9 +2,6 @@ package com.example.wms48_app.ble
 
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import com.example.wms48_app.R
 
 fun makeSureSceneIsSwitched(sceneCode: Int, context: Context)
@@ -17,7 +14,13 @@ fun makeSureSceneIsSwitched(sceneCode: Int, context: Context)
     }
     else
     {
-
-        BleManager.writeUInt8(BleProtocol.SCENE_INDEX_CHAR, sceneCode)
+        BleManager.readSceneIndex()
+        if(BleManager.lastSceneIndex.value != sceneCode)
+        {
+            if(!BleManager.setSceneIndex(sceneCode))
+            {
+                Toast.makeText(context, R.string.ble_error_write_failed_status, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }
