@@ -94,5 +94,8 @@
     <string name="paint_screen_draw">Draw</string>
     <string name="paint_screen_erase">Erase</string>
     <string name="paint_screen_clear">Clear</string>
+    <string name="paint_screen_enable">Turn on Paint</string>
+    <string name="paint_screen_save">Save</string>
+    <string name="paint_screen_load">Load</string>
 
 </resources>

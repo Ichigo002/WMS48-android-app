@@ -1,5 +1,6 @@
 package com.example.wms48_app
 
+import android.content.Context
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Canvas
@@ -9,13 +10,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
+
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -24,11 +24,22 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.wms48_app.ble.BleConnectionState
 import com.example.wms48_app.ble.BleManager
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
-
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColor
 
 
 private const val GRID_W = 48
@@ -39,6 +50,22 @@ private val PALETTE = listOf(
     Color.Red, Color.Green, Color.Blue, Color.Yellow,
     Color.Cyan, Color.Magenta
 )
+
+val values = byteArrayOf(32, 25, 15, 10, 5, 2, 0)
+
+fun getColorBrigValue(color: Color): Int {
+    return when(color) {
+        Color.Red -> values[0].toInt()
+        Color.Green -> values[1].toInt()
+        Color.Blue -> values[2].toInt()
+        Color.Yellow -> values[3].toInt()
+        Color.Cyan -> values[4].toInt()
+        Color.Magenta -> values[5].toInt()
+        else -> values[6].toInt()
+    }
+}
+
+
 
 @Composable
 fun PaintScreen()
@@ -54,15 +81,7 @@ fun PaintScreen()
             //        4. int - y position [0-32]
             //        5. int - brightness level [0-32]
             // ==================================================
-            var brightness = when(color) {
-                Color.Red -> 32
-                Color.Green -> 25
-                Color.Blue -> 15
-                Color.Yellow -> 10
-                Color.Cyan -> 5
-                Color.Magenta -> 2
-                else -> 0
-            }
+            var brightness = getColorBrigValue(color)
 
             if(!on) {
                 brightness = 0
@@ -84,6 +103,9 @@ fun PaintScreen()
             // ==================================================
             val payload = byteArrayOf(0x09)
             BleManager.sendSceneCommand(payload)
+        },
+        onSetScreen = {
+            BleManager.setSceneIndex(5);
         }
     )
 }
@@ -93,7 +115,8 @@ fun PaintScreenModule(
     modifier: Modifier = Modifier,
     // Called for every square that changes. x = 0..47, y = 0..31
     onPixelChange: (x: Int, y: Int, on: Boolean, color: Color) -> Unit = { _, _, _, _ -> },
-    onClear: () -> Unit = {}
+    onClear: () -> Unit = {},
+    onSetScreen: () -> Unit = {}
 ) {
     // Landscape fits a 48x32 grid much better
     val activity = LocalActivity.current
@@ -131,11 +154,66 @@ fun PaintScreenModule(
         }
     }
 
-    val panelWidth = 112.dp
+    val panelWidth = 143.dp
 
-    Row(modifier = modifier.fillMaxSize().background(Color.DarkGray)) {
+    Row(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Same width as the tool panel, so the board is in the screen center
-        Spacer(modifier = Modifier.width(panelWidth))
+        //Spacer(modifier = Modifier.width(panelWidth))
+
+        // Tools: left edge, full height
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier
+                .width(panelWidth)
+                .fillMaxHeight()
+                //.background(Color(0xFF2B2B2B))
+                .padding(8.dp)
+        ) {
+
+            Button(
+                onClick = onSetScreen,
+                contentPadding = PaddingValues(4.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    stringResource(R.string.paint_screen_enable)
+                )
+            }
+
+            if(BleManager.connectionState.collectAsState().value != BleConnectionState.CONNECTED)
+            {
+                Text(
+                    text = stringResource(R.string.ble_error_not_connected),
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFFD32F2F), RoundedCornerShape(8.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
+            else
+            {
+                SaveSlots(
+                    pixels,
+                    onLoad = { load_pixels ->
+                        pixels = load_pixels
+
+
+                        val zipped = compressToByteArray(load_pixels, values)
+
+                        // ==================================================
+                        // BLE SEND: LOAD IMAGE
+                        // payload: 0x0B
+                        // ==================================================
+                        val payload = byteArrayOf(0x0B) + zipped
+                        BleManager.sendSceneCommand(payload)
+                    }
+                )
+            }
+        }
 
         Box(
             contentAlignment = Alignment.Center,
@@ -195,7 +273,7 @@ fun PaintScreenModule(
             modifier = Modifier
                 .width(panelWidth)
                 .fillMaxHeight()
-                .background(Color(0xFF2B2B2B))
+                //.background(Color(0xFF2B2B2B))
                 .padding(8.dp)
         ) {
             PALETTE.indices.chunked(2).forEach { rowIndices ->
@@ -244,6 +322,93 @@ fun PaintScreenModule(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.paint_screen_clear))
+            }
+        }
+    }
+}
+
+private const val SAVE_SLOTS = 3   // change this to allow more or fewer
+
+@Composable
+private fun SaveSlots(
+    pixels: IntArray,
+    onLoad: (IntArray) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("paint_settings", Context.MODE_PRIVATE) }
+    var saveCount by remember { mutableIntStateOf(0) }   // refreshes the buttons
+
+    Column(
+        modifier = modifier.fillMaxHeight().padding(8.dp),
+        verticalArrangement = Arrangement.SpaceEvenly
+    ) {
+        for (slot in 1..SAVE_SLOTS) {
+            val saved = remember(saveCount) { prefs.getString("slot_$slot", null) }
+
+            Column {
+                if(saved == null)
+                {
+                    Button(
+                        onClick = {
+                            prefs.edit().putString("slot_$slot", pixels.joinToString(",")).apply()
+                            saveCount++
+                        },
+                        contentPadding = PaddingValues(4.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("${stringResource(R.string.paint_screen_save)} $slot") }
+                }
+                else
+                {
+
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    )
+                    {
+                        Surface(
+                            onClick = {
+                                prefs.edit().remove("slot_$slot").apply()
+                                saveCount++
+                            },
+                            modifier = modifier
+                                .size(width = 35.dp, height = 35.dp)
+                                .semantics {
+                                    role = Role.Button
+                                    contentDescription = "Delete"
+                                },
+                            shape = RoundedCornerShape(8.dp),
+                            color = Color(0xFFB12727),
+                            shadowElevation = 2.dp
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "🗑️",
+                                    fontSize = 16.sp
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.width(10.dp))
+
+                        OutlinedButton(
+                            enabled = true,   // grey while the slot is empty
+                            onClick = {
+                                saved?.let { text ->
+                                    onLoad(text.split(",").map { it.toInt() }.toIntArray())
+                                }
+                            },
+                            contentPadding = PaddingValues(4.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("${stringResource(R.string.paint_screen_load)} $slot") }
+                    }
+                }
+
+
+
             }
         }
     }
