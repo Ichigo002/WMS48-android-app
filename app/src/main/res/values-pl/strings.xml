@@ -86,5 +86,7 @@
     <string name="pingpong_screen_show">Pokaż Ping Pong</string>
     <string name="nav_paint_screen">Malowanie</string>
     <string name="pingpong_screen_speed">Prędkość</string>
+    <string name="paint_screen_draw">Draw</string>
+    <string name="paint_screen_clear">Clear</string>
 
 </resources>

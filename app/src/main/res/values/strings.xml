@@ -91,5 +91,8 @@
     <string name="pingpong_screen_show">Show Ping Pong</string>
     <string name="nav_paint_screen">Painter</string>
     <string name="pingpong_screen_speed">Speed</string>
+    <string name="paint_screen_draw">Draw</string>
+    <string name="paint_screen_erase">Erase</string>
+    <string name="paint_screen_clear">Clear</string>
 
 </resources>
