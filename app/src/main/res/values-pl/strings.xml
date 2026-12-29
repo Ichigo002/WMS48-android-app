@@ -4,15 +4,11 @@
     <!-- Navigation & Menu -->
     <string name="menu_title">Menu - Projekt WMS48</string>
     <string name="open_menu">Otwórz menu</string>
-    <string name="nav_main_screen">Witamy!</string>
+    <string name="nav_main_screen">Witamy</string>
     <string name="nav_detail_screen">Zegar</string>
-    <string name="nav_ping_pong_screen">Ping Pong!</string>
+    <string name="nav_ping_pong_screen">Napis Ping Pong</string>
     <string name="nav_settings">Ustawienia</string>
-    <string name="nav_text_screen">Lśniący Napis</string>
-
-    <!-- Main Screen -->
-    <string name="btn_to_detail_screen">Przejdź do szczegółów</string>
-    <string name="btn_ble_test">Test BLE</string>
+    <string name="nav_text_screen">Napis</string>
 
     <!-- Text Screen -->
     <string name="text_screen_fontsize">Rozmiar czcionki</string>
@@ -87,5 +83,8 @@
     <string name="reset_btn">Reset</string>
     <string name="text_screen_show_screen">Pokaż Tekst</string>
     <string name="main_screen_kill">RESET</string>
+    <string name="pingpong_screen_show">Pokaż Ping Pong</string>
+    <string name="nav_paint_screen">Malowanie</string>
+    <string name="pingpong_screen_speed">Prędkość</string>
 
 </resources>

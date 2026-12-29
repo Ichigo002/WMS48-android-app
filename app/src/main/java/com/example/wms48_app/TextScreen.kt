@@ -27,8 +27,8 @@ import kotlin.math.roundToInt
 
 
 private const val TEXT_SCENE_OPCODE = 0x01
-private enum class TextSizeOption { PT_1, PT_2, PT_3, PT_4 }
-private enum class FontOption { MONOSPACE, SANS_SERIF }
+enum class TextSizeOption { PT_1, PT_2, PT_3 }
+enum class FontOption { MONOSPACE, SANS_SERIF }
 
 
 @Composable
@@ -127,32 +127,6 @@ fun TextScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun TextSection(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("text_settings", Context.MODE_PRIVATE) }
-
-    var selectedSize by remember {
-        mutableStateOf(TextSizeOption.entries.find { it.name == prefs.getString("size", null) } ?: TextSizeOption.PT_1)
-    }
-    var selectedFont by remember {
-        mutableStateOf(FontOption.entries.find { it.name == prefs.getString("font", null) } ?: FontOption.SANS_SERIF)
-    }
-    var autoUpdate by remember { mutableStateOf(prefs.getBoolean("auto", true)) }
-    var textInput by remember { mutableStateOf(prefs.getString("text", "") ?: "") }
-
-    LaunchedEffect(selectedSize, selectedFont, autoUpdate, textInput) {
-        prefs.edit()
-            .putString("size", selectedSize.name)
-            .putString("font", selectedFont.name)
-            .putBoolean("auto", autoUpdate)
-            .putString("text", textInput)
-            .apply()
-    }
-
-    val activeGreen = Color(0xFF2E7D32)
-    val inactiveContainer = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-    val inactiveContent = MaterialTheme.colorScheme.onSurface
-    val connectionState by BleManager.connectionState.collectAsState()
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -160,174 +134,194 @@ fun TextSection(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Checkbox(checked = autoUpdate, onCheckedChange = { autoUpdate = it })
-                Text(text = stringResource(R.string.text_screen_auto_refresh))
+        TypeTextSection(
+            context_name = "text_settings",
+            onSendText = { text ->
+                // ==================================================
+                // BLE SEND: TEXT
+                // Payload: [0x01, UTF-8 text bytes...]
+                // ==================================================
+                BleManager.sendSceneCommand(byteArrayOf(0x01) + text.toByteArray(Charsets.UTF_8))
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            OutlinedTextField(
-                value = textInput,
-                onValueChange = {
-                    textInput = it
-                    if (autoUpdate) {
-
-                        val payload = byteArrayOf(0x01) + it.toByteArray(Charsets.UTF_8)
-
-                        // ==================================================
-                        // BLE SEND: TEXT (auto update, on every keystroke)
-                        // Payload: [0x01, UTF-8 text bytes...]
-                        // ==================================================
-                        BleManager.sendSceneCommand(payload)
-                    }
-                },
-                placeholder = { Text(stringResource(R.string.text_screen_placeholder)) },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (connectionState != BleConnectionState.CONNECTED) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.ble_error_not_connected),
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFD32F2F), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                )
-            }
-
-            if (!autoUpdate) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = {
-                    val payload = byteArrayOf(0x01) + textInput.toByteArray(Charsets.UTF_8)
-
-                    // ==================================================
-                    // BLE SEND: TEXT (manual "Refresh" button)
-                    // Payload: [0x01, UTF-8 text bytes...]
-                    // ==================================================
-                    BleManager.sendSceneCommand(payload)
-                }) {
-                    Text(stringResource(R.string.text_screen_refresh))
-                }
-            }
-        }
+        )
 
         HorizontalDivider()
 
-        // Font size
+        FontSizeSection(
+            context_name = "text_settings",
+            onSizeChange = { size ->
+                val value: Byte = when (size) {
+                    TextSizeOption.PT_1 -> 0x01
+                    TextSizeOption.PT_2 -> 0x02
+                    TextSizeOption.PT_3 -> 0x03
+                }
+                // ==================================================
+                // BLE SEND: FONT SIZE
+                // Payload: [0x02, 0x01 / 0x02 / 0x03]
+                // ==================================================
+                BleManager.sendSceneCommand(byteArrayOf(0x02, value))
+            }
+        )
+
+        HorizontalDivider()
+
+        FontSection(
+            context_name = "text_settings",
+            onFontChange = { font ->
+                val value: Byte = if (font == FontOption.MONOSPACE) 0x01 else 0x02
+                // ==================================================
+                // BLE SEND: FONT
+                // Payload: [0x03, 0x01 = monospace / 0x02 = sans serif]
+                // ==================================================
+                BleManager.sendSceneCommand(byteArrayOf(0x03, value))
+            }
+        )
+    }
+}
+
+@Composable
+fun TypeTextSection(
+    context_name: String,
+    modifier: Modifier = Modifier,
+    onSendText: (String) -> Unit = {}
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(context_name, Context.MODE_PRIVATE) }
+    var autoUpdate by remember { mutableStateOf(prefs.getBoolean("auto", true)) }
+    var textInput by remember { mutableStateOf(prefs.getString("text", "") ?: "") }
+    val connectionState by BleManager.connectionState.collectAsState()
+
+    LaunchedEffect(autoUpdate, textInput) {
+        prefs.edit().putBoolean("auto", autoUpdate).putString("text", textInput).apply()
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Checkbox(checked = autoUpdate, onCheckedChange = { autoUpdate = it })
+            Text(text = stringResource(R.string.text_screen_auto_refresh))
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = textInput,
+            onValueChange = {
+                textInput = it
+                if (autoUpdate) onSendText(it)
+            },
+            placeholder = { Text(stringResource(R.string.text_screen_placeholder)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (connectionState != BleConnectionState.CONNECTED) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.ble_error_not_connected),
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFFD32F2F), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+        }
+
+        if (!autoUpdate) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(onClick = { onSendText(textInput) }) {
+                Text(stringResource(R.string.text_screen_refresh))
+            }
+        }
+    }
+}
+
+@Composable
+fun FontSizeSection(
+    context_name: String,
+    modifier: Modifier = Modifier,
+    onSizeChange: (TextSizeOption) -> Unit = {}
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(context_name, Context.MODE_PRIVATE) }
+    var selectedSize by remember {
+        mutableStateOf(TextSizeOption.entries.find { it.name == prefs.getString("size", null) } ?: TextSizeOption.PT_1)
+    }
+
+    fun select(size: TextSizeOption) {
+        selectedSize = size
+        prefs.edit().putString("size", size.name).apply()
+        onSizeChange(size)
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         Text(
             text = stringResource(R.string.text_screen_fontsize),
             style = MaterialTheme.typography.titleMedium
         )
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            val is1pt = selectedSize == TextSizeOption.PT_1
-            Button(
-                onClick = {
-                    selectedSize = TextSizeOption.PT_1
-
-                    // ==================================================
-                    // BLE SEND: FONT SIZE 1pt
-                    // Payload: [0x02, 0x01]
-                    // ==================================================
-                    BleManager.sendSceneCommand(byteArrayOf(0x02, 0x01))
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (is1pt) activeGreen else inactiveContainer,
-                    contentColor = if (is1pt) Color.White else inactiveContent
-                )
-            ) { Text("1pt") }
-
-            val is2pt = selectedSize == TextSizeOption.PT_2
-            Button(
-                onClick = {
-                    selectedSize = TextSizeOption.PT_2
-
-                    // ==================================================
-                    // BLE SEND: FONT SIZE 2pt
-                    // Payload: [0x02, 0x02]
-                    // ==================================================
-                    BleManager.sendSceneCommand(byteArrayOf(0x02, 0x02))
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (is2pt) activeGreen else inactiveContainer,
-                    contentColor = if (is2pt) Color.White else inactiveContent
-                )
-            ) { Text("2pt") }
-
-            val is3pt = selectedSize == TextSizeOption.PT_3
-            Button(
-                onClick = {
-                    selectedSize = TextSizeOption.PT_3
-
-                    // ==================================================
-                    // BLE SEND: FONT SIZE 1pt
-                    // Payload: [0x02, 0x03]
-                    // ==================================================
-                    BleManager.sendSceneCommand(byteArrayOf(0x02, 0x03))
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (is3pt) activeGreen else inactiveContainer,
-                    contentColor = if (is3pt) Color.White else inactiveContent
-                )
-            ) { Text("3pt") }
+            OptionButton("1pt", selectedSize == TextSizeOption.PT_1) { select(TextSizeOption.PT_1) }
+            OptionButton("2pt", selectedSize == TextSizeOption.PT_2) { select(TextSizeOption.PT_2) }
+            OptionButton("3pt", selectedSize == TextSizeOption.PT_3) { select(TextSizeOption.PT_3) }
         }
+    }
+}
 
-        HorizontalDivider()
+@Composable
+fun FontSection(
+    context_name: String,
+    modifier: Modifier = Modifier,
+    onFontChange: (FontOption) -> Unit = {}
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(context_name, Context.MODE_PRIVATE) }
+    var selectedFont by remember {
+        mutableStateOf(FontOption.entries.find { it.name == prefs.getString("font", null) } ?: FontOption.SANS_SERIF)
+    }
 
-        // Font
+    fun select(font: FontOption) {
+        selectedFont = font
+        prefs.edit().putString("font", font.name).apply()
+        onFontChange(font)
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         Text(
             text = stringResource(R.string.text_screen_font),
             style = MaterialTheme.typography.titleMedium
         )
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            val isMono = selectedFont == FontOption.MONOSPACE
-            Button(
-                onClick = {
-                    selectedFont = FontOption.MONOSPACE
-
-
-                    // ==================================================
-                    // BLE SEND: FONT MONOSPACE
-                    // Payload: [0x03, 0x01]
-                    // ==================================================
-                    BleManager.sendSceneCommand(byteArrayOf(0x03, 0x01))
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isMono) activeGreen else inactiveContainer,
-                    contentColor = if (isMono) Color.White else inactiveContent
-                )
-            ) { Text("Monospace") }
-
-            val isSans = selectedFont == FontOption.SANS_SERIF
-            Button(
-                onClick = {
-                    selectedFont = FontOption.SANS_SERIF
-
-
-                    // ==================================================
-                    // BLE SEND: FONT SANS SERIF
-                    // Payload: [0x03, 0x02]
-                    // ==================================================
-                    BleManager.sendSceneCommand(byteArrayOf(0x03, 0x02))
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isSans) activeGreen else inactiveContainer,
-                    contentColor = if (isSans) Color.White else inactiveContent
-                )
-            ) { Text("Sans Serif") }
+            OptionButton("Monospace", selectedFont == FontOption.MONOSPACE) { select(FontOption.MONOSPACE) }
+            OptionButton("Sans Serif", selectedFont == FontOption.SANS_SERIF) { select(FontOption.SANS_SERIF) }
         }
     }
+}
+
+// Shared by FontSizeSection and FontSection
+@Composable
+private fun OptionButton(label: String, selected: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) Color(0xFF2E7D32)
+            else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+            contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+        )
+    ) { Text(label) }
 }
 
 @Composable
@@ -432,7 +426,7 @@ fun BrightnessSection(
             .padding(16.dp)
     ) {
         Text(
-            text = "Jasność: $percent%",
+            text = "${stringResource(R.string.brightness)}: $percent%",
             style = MaterialTheme.typography.titleMedium
         )
 

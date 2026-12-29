@@ -121,13 +121,14 @@ fun Navigation(modifier: Modifier = Modifier) {
         currentRoute == Screen.TextScreen.route -> stringResource(R.string.nav_text_screen)
         currentRoute?.startsWith(Screen.DetailScreen.route) == true -> stringResource(R.string.nav_detail_screen)
         currentRoute == Screen.PingPongScreen.route -> stringResource(R.string.nav_ping_pong_screen)
+        currentRoute == Screen.PaintScreen.route -> stringResource(R.string.nav_paint_screen)
         currentRoute == Screen.SettingsScreen.route -> stringResource(R.string.nav_settings)
         else -> stringResource(R.string.app_name)
     }
 
     val menuItems = listOf(
         DrawerMenuItem(
-            label = stringResource(R.string.nav_main_screen),
+            label = "\uD83D\uDE1D  " + stringResource(R.string.nav_main_screen),
             selected = currentRoute == Screen.MainScreen.route,
             onClick = {
                 scope.launch { drawerState.close() }
@@ -140,7 +141,7 @@ fun Navigation(modifier: Modifier = Modifier) {
             },
         ),
         DrawerMenuItem(
-            label = "\uD83D\uDE0E " + stringResource(R.string.nav_text_screen),
+            label = "✏\uFE0F  " + stringResource(R.string.nav_text_screen),
             selected = currentRoute == Screen.TextScreen.route,
             onClick = {
                 scope.launch { drawerState.close() }
@@ -151,17 +152,7 @@ fun Navigation(modifier: Modifier = Modifier) {
             },
         ),
         DrawerMenuItem(
-            label = stringResource(R.string.nav_detail_screen),
-            selected = currentRoute == Screen.DetailScreen.route,
-            onClick = {
-                scope.launch { drawerState.close() }
-                navController.navigate(Screen.DetailScreen.route) {
-                    launchSingleTop = true
-                }
-            },
-        ),
-        DrawerMenuItem(
-            label = stringResource(R.string.nav_ping_pong_screen),
+            label = "\uD83C\uDFD3  " + stringResource(R.string.nav_ping_pong_screen),
             selected = currentRoute == Screen.PingPongScreen.route,
             onClick = {
                 scope.launch { drawerState.close() }
@@ -171,7 +162,27 @@ fun Navigation(modifier: Modifier = Modifier) {
             },
         ),
         DrawerMenuItem(
-            label = stringResource(R.string.nav_settings),
+            label = "\uD83D\uDD56  " + stringResource(R.string.nav_detail_screen),
+            selected = currentRoute == Screen.DetailScreen.route,
+            onClick = {
+                scope.launch { drawerState.close() }
+                navController.navigate(Screen.DetailScreen.route) {
+                    launchSingleTop = true
+                }
+            },
+        ),
+        DrawerMenuItem(
+            label = "\uD83C\uDFA8  " + stringResource(R.string.nav_paint_screen),
+            selected = currentRoute == Screen.PaintScreen.route,
+            onClick = {
+                scope.launch { drawerState.close() }
+                navController.navigate(Screen.PaintScreen.route) {
+                    launchSingleTop = true
+                }
+            },
+        ),
+        DrawerMenuItem(
+            label = "⚙\uFE0F  " + stringResource(R.string.nav_settings),
             selected = currentRoute == Screen.SettingsScreen.route,
             onClick = {
                 scope.launch { drawerState.close() }
@@ -275,6 +286,9 @@ fun Navigation(modifier: Modifier = Modifier) {
                 }
                 composable(route = Screen.SettingsScreen.route) {
                     SettingsScreen()
+                }
+                composable(route = Screen.PaintScreen.route) {
+                    PaintScreen()
                 }
             }
         }

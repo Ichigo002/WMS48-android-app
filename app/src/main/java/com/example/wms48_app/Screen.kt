@@ -7,6 +7,8 @@ sealed class Screen (val route: String){
     object PingPongScreen : Screen("ping_pong_screen")
     object SettingsScreen : Screen("settings_screen")
 
+    object PaintScreen : Screen("paint_screen")
+
     fun withArgs(vararg args: String): String {
         return buildString {
             append(route)

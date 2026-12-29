@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         BleManager.initialize(this)
 
         if (savedInstanceState == null) {
-            listOf("text_settings", "clock_settings").forEach { name ->
+            listOf("text_settings", "clock_settings", "pingpong_settings").forEach { name ->
                 getSharedPreferences(name, MODE_PRIVATE).edit().clear().apply()
             }
         }
