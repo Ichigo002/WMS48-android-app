@@ -148,6 +148,7 @@ fun Navigation(modifier: Modifier = Modifier) {
             label = "✏\uFE0F  " + stringResource(R.string.nav_text_screen),
             selected = currentRoute == Screen.TextScreen.route,
             onClick = {
+                BleManager.setSceneIndex(1)
                 scope.launch { drawerState.close() }
                 navController.navigate(Screen.TextScreen.route) {
                     launchSingleTop = true
@@ -159,6 +160,7 @@ fun Navigation(modifier: Modifier = Modifier) {
             label = "\uD83C\uDFD3  " + stringResource(R.string.nav_ping_pong_screen),
             selected = currentRoute == Screen.PingPongScreen.route,
             onClick = {
+                BleManager.setSceneIndex(3)
                 scope.launch { drawerState.close() }
                 navController.navigate(Screen.PingPongScreen.route) {
                     launchSingleTop = true
@@ -169,6 +171,7 @@ fun Navigation(modifier: Modifier = Modifier) {
             label = "\uD83D\uDD56  " + stringResource(R.string.nav_detail_screen),
             selected = currentRoute == Screen.DetailScreen.route,
             onClick = {
+                BleManager.setSceneIndex(4)
                 scope.launch { drawerState.close() }
                 navController.navigate(Screen.DetailScreen.route) {
                     launchSingleTop = true
@@ -179,9 +182,8 @@ fun Navigation(modifier: Modifier = Modifier) {
             label = "\uD83C\uDFA8  " + stringResource(R.string.nav_paint_screen),
             selected = currentRoute == Screen.PaintScreen.route,
             onClick = {
+                BleManager.setSceneIndex(5)
                 scope.launch { drawerState.close() }
-
-
                 navController.navigate(Screen.PaintScreen.route) {
                     launchSingleTop = true
                 }
@@ -191,6 +193,7 @@ fun Navigation(modifier: Modifier = Modifier) {
             label = "⚙\uFE0F  " + stringResource(R.string.nav_settings),
             selected = currentRoute == Screen.SettingsScreen.route,
             onClick = {
+
                 scope.launch { drawerState.close() }
                 navController.navigate(Screen.SettingsScreen.route) {
                     launchSingleTop = true

@@ -97,5 +97,6 @@
     <string name="paint_screen_enable">Turn on Paint</string>
     <string name="paint_screen_save">Save</string>
     <string name="paint_screen_load">Load</string>
+    <string name="version">Version</string>
 
 </resources>

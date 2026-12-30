@@ -75,6 +75,8 @@ fun SettingsScreen() {
                     )
                 }
             }
+
+            Text(stringResource(R.string.version) + ": 3.1 Beta", style = MaterialTheme.typography.labelSmall)
         }
     }
 }

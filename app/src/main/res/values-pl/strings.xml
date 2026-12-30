@@ -92,5 +92,6 @@
     <string name="paint_screen_enable">Uruchom</string>
     <string name="paint_screen_save">Save</string>
     <string name="paint_screen_load">Load</string>
+    <string name="version">Wersja</string>
 
 </resources>
