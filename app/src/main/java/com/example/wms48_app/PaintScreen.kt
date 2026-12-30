@@ -201,15 +201,8 @@ fun PaintScreenModule(
                     onLoad = { load_pixels ->
                         pixels = load_pixels
 
+                        sendImage(load_pixels)
 
-                        val zipped = compressToByteArray(load_pixels, values)
-
-                        // ==================================================
-                        // BLE SEND: LOAD IMAGE
-                        // payload: 0x0B
-                        // ==================================================
-                        val payload = byteArrayOf(0x0B) + zipped
-                        BleManager.sendSceneCommand(payload)
                     }
                 )
             }
@@ -411,5 +404,35 @@ private fun SaveSlots(
 
             }
         }
+    }
+}
+
+
+private const val CMD_LOAD_IMAGE: Byte = 0x0B
+private const val IMAGE_PACKETS = 4
+
+fun sendImage(pixels: IntArray) {
+    // one byte per pixel, row by row: 48 x 32 = 1536 bytes
+    val data = ByteArray(pixels.size) { i ->
+        getColorBrigValue(Color(pixels[i])).toByte()
+    }
+
+    val chunkSize = (data.size + IMAGE_PACKETS - 1) / IMAGE_PACKETS   // 384
+
+    for (start in data.indices step chunkSize) {
+        val chunk = data.copyOfRange(start, minOf(start + chunkSize, data.size))
+
+        // 2 bytes for the length, because 384 doesn't fit in one byte
+        val header = byteArrayOf(
+            CMD_LOAD_IMAGE,
+            chunk.size.toByte(),
+            (chunk.size shr 8).toByte()
+        )
+
+        // ==================================================
+        // BLE SEND: LOAD IMAGE (one of 4 packets)
+        // Payload: [0x0B, lenHi, lenLo, pixel bytes...]
+        // ==================================================
+        BleManager.sendSceneCommand(header + chunk)
     }
 }
